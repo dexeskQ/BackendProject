@@ -1,73 +1,88 @@
-from fastapi import APIRouter
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request
 from fastapi import HTTPException, status
 
-from projectback.shemass import StatusResponse, UserResponse, User, Pet
+from projectback.services import UserService, PetService
+from projectback.shemass import (
+    StatusResponse,
+    UserCreate,
+    UserResponse,
+    PetCreate,
+    PetResponse
+)
+
 
 router = APIRouter()
 
-users_database = dict[str, User]()
 
-pets_database = dict[int, Pet]()
+def get_user_service(request: Request) -> UserService:
+    return request.app.state.user_service
+
+
+def get_pet_service(request: Request) -> PetService:
+    return request.app.state.pet_service
+
+
+UserServiceDep = Annotated[UserService, Depends(get_user_service)]
+PetServiceDep = Annotated[PetService, Depends(get_pet_service)]
 
 
 @router.get("/status")
 def get_status() -> StatusResponse:
     return StatusResponse(status="ok")
 
+@router.post(
+    "/signup",
+    status_code=status.HTTP_201_CREATED,
+    response_model=UserResponse
+)
+async def signup(user: UserCreate, user_service: UserServiceDep):
+    return await user_service.signup(user)
 
-@router.get("/users/{user_id}")
-def get_user(user_id: int) -> UserResponse:
-    return UserResponse(
-        username="john_doe",
-        email="john.doe@example.com",
-        full_name="John Doe"
-    )
+@router.get("/user/{id}", response_model=UserResponse)
+async def get_user_by_id(id: int, user_service: UserServiceDep):
 
+    user = await user_service.get_by_id(id)
 
-@router.post("/signup", status_code=201)
-def signup(user: User):
-    global users_database
-
-    if user.username in users_database:
-        raise HTTPException(409)
-
-    users_database[user.username] = user
-
-
-@router.get("/user/{username}")
-def get_user(username: str) -> UserResponse:
-    if username not in users_database:
+    if user is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
         )
 
-    user = users_database[username]
-
-    return UserResponse(
-        username=user.username,
-        email=user.email,
-        full_name=user.name
-    )
+    return user
 
 
-@router.post("/pets", status_code=201)
-def create_pet(pet: Pet):
-    if pet.id in pets_database:
-        raise HTTPException(status_code=409)
+@router.get("/users", response_model=list[UserResponse])
+async def get_all_users(user_service: UserServiceDep):
+    return await user_service.get_all()
 
-    pets_database[pet.id] = pet
+
+@router.post(
+    "/pets",
+    status_code=status.HTTP_201_CREATED,
+    response_model=PetResponse
+)
+async def create_pet(pet: PetCreate, pet_service: PetServiceDep):
+    return await pet_service.create(pet)
+
+
+@router.get("/pets/{id}", response_model=PetResponse)
+async def get_pet_by_id(id: int, pet_service: PetServiceDep):
+
+    pet = await pet_service.get_by_id(id)
+
+    if pet is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Pet not found"
+        )
 
     return pet
 
 
-@router.get("/pets/{pet_id}")
-def get_pet(pet_id: int) -> Pet:
-    if pet_id not in pets_database:
-        raise HTTPException(status_code=404)
-
-    return pets_database[pet_id]
-
-
-@router.get("/pets")
-def get_all_pets() -> list[Pet]:
-    return list(pets_database.values())
+@router.get("/pets", response_model=list[PetResponse])
+async def get_all_pets(pet_service: PetServiceDep):
+    return await pet_service.get_all()
