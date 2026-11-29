@@ -1,5 +1,8 @@
 from enum import StrEnum
-from pydantic import BaseModel
+
+from sqlalchemy.orm import Mapped, mapped_column
+
+from projectback.db import Base
 
 
 class UserRole(StrEnum):
@@ -7,16 +10,21 @@ class UserRole(StrEnum):
     ADMIN = "ADMIN"
 
 
-class User(BaseModel):
-    id: int
-    login: str
-    name: str
-    role: UserRole
-    email: str
-    password: str
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    login: Mapped[str]
+    name: Mapped[str]
+    role: Mapped[UserRole]
+    email: Mapped[str]
+    password: Mapped[str]
 
 
-class Pet(BaseModel):
-    id: int
-    name: str
-    animal_type: str
+class Pet(Base):
+    __tablename__ = "pets"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    species: Mapped[str]
+    age: Mapped[int]

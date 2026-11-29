@@ -1,6 +1,6 @@
-
 from typing import Annotated
-from pydantic import BaseModel, EmailStr, StringConstraints, ConfigDict
+
+from pydantic import BaseModel, EmailStr, StringConstraints
 
 
 class StatusResponse(BaseModel):
@@ -15,23 +15,20 @@ class UserCreate(BaseModel):
 
 
 class UserResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    login: str
     name: str
-    role: str
-    email: EmailStr
+    email: str
 
 
 class PetCreate(BaseModel):
     name: Annotated[str, StringConstraints(min_length=1)]
-    animal_type: Annotated[str, StringConstraints(min_length=1)]
+    species: Annotated[str, StringConstraints(min_length=1)]
+    age: int
 
 
 class PetResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
     id: int
     name: str
-    animal_type: str
+    species: str
+    age: int
+
+    model_config = {"from_attributes": True}

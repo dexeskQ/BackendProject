@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
@@ -6,7 +7,20 @@ from projectback.router import router
 from projectback.services import UserService, PetService
 
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    from projectback.db import engine, init_db, session
+
+    await init_db()
+
+    app.state.session = session
+
+    yield
+
+    await engine.dispose()
+
+
+app = FastAPI(lifespan=lifespan)
 
 user_repository = UserRepository()
 pet_repository = PetRepository()
