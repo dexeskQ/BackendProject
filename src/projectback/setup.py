@@ -2,16 +2,32 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from projectback.repositories import UserRepository, PetRepository
+from projectback.db import init_db, session, engine
+from projectback.repositories import ( UserRepository, PetRepository, ArticleRepository)
+from projectback.services import ( UserService, PetService, ArticleService)
 from projectback.router import router
-from projectback.services import UserService, PetService
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    from projectback.db import engine, init_db, session
 
     await init_db()
+
+    user_repository = UserRepository()
+    pet_repository = PetRepository()
+    article_repository = ArticleRepository()
+
+    app.state.user_service = UserService(user_repository)
+
+    app.state.pet_service = PetService(
+        pet_repository,
+        user_repository
+    )
+
+    app.state.article_service = ArticleService(
+        user_repository,
+        article_repository
+    )
 
     app.state.session = session
 
@@ -21,11 +37,5 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
-
-user_repository = UserRepository()
-pet_repository = PetRepository()
-
-app.state.user_service = UserService(user_repository)
-app.state.pet_service = PetService(pet_repository)
 
 app.include_router(router)

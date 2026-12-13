@@ -1,6 +1,6 @@
-from typing import Annotated
+from pydantic import BaseModel, ConfigDict
 
-from pydantic import BaseModel, EmailStr, StringConstraints
+from projectback.models import UserRole
 
 
 class StatusResponse(BaseModel):
@@ -8,20 +8,25 @@ class StatusResponse(BaseModel):
 
 
 class UserCreate(BaseModel):
-    login: Annotated[str, StringConstraints(min_length=1)]
-    name: Annotated[str, StringConstraints(min_length=1)]
-    email: EmailStr
-    password: Annotated[str, StringConstraints(min_length=6, max_length=32)]
+    login: str
+    name: str
+    email: str
+    password: str
 
 
 class UserResponse(BaseModel):
+    id: int
+    login: str
     name: str
     email: str
+    role: UserRole
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PetCreate(BaseModel):
-    name: Annotated[str, StringConstraints(min_length=1)]
-    species: Annotated[str, StringConstraints(min_length=1)]
+    name: str
+    species: str
     age: int
 
 
@@ -31,4 +36,17 @@ class PetResponse(BaseModel):
     species: str
     age: int
 
-    model_config = {"from_attributes": True}
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ArticleCreate(BaseModel):
+    title: str
+    content: str
+
+
+class ArticleResponse(BaseModel):
+    id: int
+    title: str
+    content: str
+
+    model_config = ConfigDict(from_attributes=True)
