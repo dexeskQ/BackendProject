@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from projectback.services import UserService, PetService, ArticleService
@@ -33,7 +33,7 @@ ArticleServiceDep = Depends(get_article_service)
 
 @router.get("/status", response_model=StatusResponse)
 async def get_status():
-    return StatusResponse(status="OK")
+    return StatusResponse(status="200 OK")
 
 @router.post("/signup", response_model=UserResponse)
 async def signup(
@@ -81,7 +81,7 @@ async def create_article(
 @router.post(
     "/users/{user_id}/pets",
     response_model=PetResponse,
-    status_code=201
+    status_code=status.HTTP_201_CREATED
 )
 async def create_pet(
     user_id: int,

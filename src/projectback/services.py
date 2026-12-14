@@ -15,7 +15,7 @@ class UserService:
     async def signup(self, body: UserCreate, session: AsyncSession):
         users = await self.__user_repository.get_all(session)
 
-        if len(users) == 0:
+        if not users:
             role = UserRole.ADMIN
         else:
             role = UserRole.USER
