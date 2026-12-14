@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from projectback.models import User, Pet, Article, UserRole
 from projectback.repositories import ( UserRepository, PetRepository, ArticleRepository)
-from projectback.shemass import UserCreate, PetCreate, ArticleCreate
+from projectback.shemas import UserCreate, PetCreate, ArticleCreate
 
 
 class UserService:

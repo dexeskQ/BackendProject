@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from projectback.services import UserService, PetService, ArticleService
-from projectback.shemass import ( StatusResponse, UserCreate, UserResponse, PetCreate, PetResponse, ArticleCreate, ArticleResponse)
+from projectback.shemas import ( StatusResponse, UserCreate, UserResponse, PetCreate, PetResponse, ArticleCreate, ArticleResponse)
 
 
 router = APIRouter()
