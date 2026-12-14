@@ -1,6 +1,5 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from projectback.models import User, Pet, Article
 
 
@@ -39,7 +38,7 @@ class PetRepository:
         result = await session.execute(query)
         return result.scalar_one_or_none()
 
-    async def get_all(self, session: AsyncSession, species: str = None):
+    async def get_all(self, session: AsyncSession, species: str | None = None):
         query = select(Pet)
 
         if species is not None:
